@@ -1,20 +1,19 @@
-.card{
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
-  gap: 30px;
-  margin-top: 50px;
-}
-.image{
-  width: 30%;
-}
-img{
-  width: 100%;
-}
+.page { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.title { margin: 10px 0 20px; }
+.input { max-width: 420px; }
+.count { color: #888; margin: 12px 0 20px; }
+.center { display: flex; justify-content: center; padding: 80px; }
 
-.search{
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 30px;
-}
+.search { display: flex; flex-wrap: wrap; gap: 24px; }
+.country-card { width: 260px; }
+.country-card p { margin: 4px 0; }
+.flag { height: 160px; object-fit: cover; }
+
+.back { display: inline-block; margin-bottom: 20px; }
+.card { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+.image { flex: 1 1 320px; max-width: 480px; }
+.image img { width: 100%; border: 1px solid #eee; }
+.info { flex: 1 1 300px; }
+.info p { margin: 6px 0; }
+
+@media (max-width: 600px) { .country-card { width: 100%; } }

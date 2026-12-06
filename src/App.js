@@ -7,8 +7,8 @@ function App() {
   return (
     <div className="App">
       <Routes>
-        <Route path="/" element={<Countrycard />}></Route>
-        <Route path="/:capital" element={<CardDetails />}></Route>
+        <Route path="/" element={<Countrycard />} />
+        <Route path="/country/:code" element={<CardDetails />} />
       </Routes>
     </div>
   );

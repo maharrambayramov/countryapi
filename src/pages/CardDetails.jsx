@@ -1,39 +1,50 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import { Spin } from 'antd'
 
 const CardDetails = () => {
-    const params = useParams()
-    const [category, setCategory] = useState([])
-    console.log(params);
-
-    const getCategory = async () => {
-        const result = await axios.get(`https://restcountries.com/v3.1/capital/${params.capital}`)
-        setCategory(result.data)
-        console.log(result);
-    }
+    const { code } = useParams()
+    const [country, setCountry] = useState(null)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        getCategory()
-    }, [])
-    return (
-        <div>
+        const getCountry = async () => {
+            try {
+                const result = await axios.get(`${process.env.PUBLIC_URL}/countries.json`)
+                setCountry(result.data.find((c) => c.cca3 === code) || null)
+            } finally {
+                setLoading(false)
+            }
+        }
+        getCountry()
+    }, [code])
 
-            {category.map(a => (
+    if (loading) return <div className='center'><Spin size="large" /></div>
+
+    return (
+        <div className='page'>
+            <Link to="/" className='back'>← Back</Link>
+            {!country ? (
+                <p>Country not found.</p>
+            ) : (
                 <div className='card'>
                     <div className='image'>
-                        <img src={a.flags.png} alt="" />
+                        <img src={country.flags.png} alt={`Flag of ${country.name.common}`} />
                     </div>
                     <div className='info'>
-                        <h1>{a.name.common}</h1>
-                        <p>Population: {a.population}</p>
-                        <p>Region: {a.region}</p>
-                        <p>Sub Region: {a.subregion}</p>
-                        <p>Capital: {a.capital}</p>
-                        <p>Top Level Domain: {a.tld}</p>
+                        <h1>{country.name.common}</h1>
+                        <p><b>Official name:</b> {country.name.official}</p>
+                        <p><b>Population:</b> {country.population ? country.population.toLocaleString() : "—"}</p>
+                        <p><b>Region:</b> {country.region}</p>
+                        <p><b>Sub Region:</b> {country.subregion || "—"}</p>
+                        <p><b>Capital:</b> {country.capital.join(", ") || "—"}</p>
+                        <p><b>Languages:</b> {country.languages.join(", ") || "—"}</p>
+                        <p><b>Currencies:</b> {country.currencies.join(", ") || "—"}</p>
+                        <p><b>Top Level Domain:</b> {country.tld.join(", ") || "—"}</p>
                     </div>
                 </div>
-            ))}
+            )}
         </div>
     )
 }

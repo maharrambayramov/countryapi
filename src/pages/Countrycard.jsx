@@ -1,76 +1,66 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-import { Card } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import { Input, Space, Spin } from 'antd'
+import { Card, Input, Spin, Alert } from 'antd'
+import { useNavigate } from 'react-router-dom'
+
+const { Search } = Input
 
 const Countrycard = () => {
     const navigate = useNavigate()
     const [data, setData] = useState([])
     const [value, setValue] = useState("")
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
-    const onSearch = (value) => console.log(value);
-    const { Search } = Input;
 
-    const handleChange = (e) => {
-        setValue(e.target.value)
-    }
-    const filteredCountries = data
-        .sort((a, b) => a.name.common.localeCompare(b.name.common))
-        .filter((country) => {
-            return country.name.common.toLowerCase().includes(value.toLowerCase())
-        })
-
-    const getData = async () => {
-        try {
-            setLoading(true)
-            const res = await axios.get("https://restcountries.com/v3.1/all")
-            setData(res.data)
-            console.log(res.data);
-        }catch (err){
-            setError(err)
-        }finally{
-            setLoading(false)
-        }
-    }
-
+    // The old restcountries.com v3.1 API was shut down, so the data now ships
+    // with the app in public/countries.json
     useEffect(() => {
-        getData();
+        const getData = async () => {
+            try {
+                const res = await axios.get(`${process.env.PUBLIC_URL}/countries.json`)
+                const sorted = [...res.data].sort((a, b) => a.name.common.localeCompare(b.name.common))
+                setData(sorted)
+            } catch (err) {
+                setError("Could not load countries. Please try again later.")
+            } finally {
+                setLoading(false)
+            }
+        }
+        getData()
     }, [])
 
-    if (loading) return <>
-        <Spin />
-    </>
+    const filteredCountries = data.filter((country) =>
+        country.name.common.toLowerCase().includes(value.toLowerCase())
+    )
+
+    if (loading) return <div className='center'><Spin size="large" /></div>
+    if (error) return <Alert type="error" message={error} style={{ margin: 20 }} />
+
     return (
-        <div style={{ display: "flex", flexWrap: "wrap", flexDirection: "columns", gap: 30 }}>
-            <div className='input' style={{ marginTop: 20 }}>
-                <Space direction="vertical">
-                    <Search
-                        placeholder="input search text"
-                        allowClear
-                        enterButton="Search"
-                        size="large"
-                        onSearch={onSearch}
-                        onChange={handleChange}
-                    />
-                </Space>
-            </div>
+        <div className='page'>
+            <h1 className='title'>Country Explorer</h1>
+            <Search
+                className='input'
+                placeholder="Search for a country..."
+                allowClear
+                size="large"
+                onChange={(e) => setValue(e.target.value)}
+            />
+            <p className='count'>{filteredCountries.length} countries</p>
             <div className='search'>
                 {filteredCountries.map(c => (
                     <Card
-                        cover={<img alt="example" src={c.flags.png} style={{ height: 200 }} />}
+                        key={c.cca3}
+                        hoverable
+                        cover={<img alt={`Flag of ${c.name.common}`} src={c.flags.png} className='flag' loading="lazy" />}
                         title={c.name.common}
                         bordered={false}
-                        style={{
-                            width: 300,
-                            cursor: "pointer"
-                        }}
-                        onClick={() => navigate(`${c.capital}`)}
+                        className='country-card'
+                        onClick={() => navigate(`/country/${c.cca3}`)}
                     >
-                        <p key={c.population}>Population: {c.population}</p>
-                        <p key={c.id}>Region: {c.region}</p>
-                        <p key={c.capital}>Capital: {c.capital}</p>
+                        <p>Population: {c.population ? c.population.toLocaleString() : "—"}</p>
+                        <p>Region: {c.region}</p>
+                        <p>Capital: {c.capital.join(", ") || "—"}</p>
                     </Card>
                 ))}
             </div>
